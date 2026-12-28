@@ -127,7 +127,7 @@ for(let x=-.28;x<=.281;x+=.12)suitLine([[x,1.74,-.13],[x*.75,1.9,-.278],[x*.5,2.
 for(const s of [-1,1]){
  const upper=new THREE.Group();upper.position.set(s*.42,1.46,0);bodyGroup.add(upper);part(upper,cylGeo,red,[s*.055,-.23,0],[.23,.54,.23]).rotation.z=-s*.25;part(upper,sphereGeo,red,[s*.13,-.48,0],[.14,.15,.15]);
  const lower=new THREE.Group();lower.position.set(s*.18,1.02,0);upper.add(lower);part(lower,cylGeo,blue,[s*.02,-.25,0],[.19,.48,.19]).rotation.z=-s*.08;part(lower,sphereGeo,black,[s*.02,-.49,-.01],[.16,.1,.23]);
- hero.userData['arm'+s]=upper;const leg=new THREE.Group();leg.position.set(s*.2,.58,0);bodyGroup.add(leg);part(leg,cylGeo,blue,[0,-.27,0],[.23,.58,.24]);part(leg,sphereGeo,blue,[0,-.55,-.07],[.16,.15,.24]);hero.userData['leg'+s]=leg;
+ hero.userData[s===-1?'armMinus1':'arm1']=upper;const leg=new THREE.Group();leg.position.set(s*.2,.58,0);bodyGroup.add(leg);part(leg,cylGeo,blue,[0,-.27,0],[.23,.58,.24]);part(leg,sphereGeo,blue,[0,-.55,-.07],[.16,.15,.24]);hero.userData['leg'+s]=leg;
 }
 part(bodyGroup,boxGeo,mat(0xed4c50,.36,.1),[0,1.25,-.26],[.035,.46,.035]);
 const goals=[new THREE.Vector3(70,17,-52),new THREE.Vector3(104,22,70),new THREE.Vector3(-70,29,98),new THREE.Vector3(-126,18,-91),new THREE.Vector3(12,31,166)];
@@ -156,14 +156,14 @@ hero.position.copy(player.pos);
 const ropeMat=new THREE.LineBasicMaterial({color:0xe9fbff,transparent:true,opacity:.88});
 const ropeGeometry=new THREE.BufferGeometry();ropeGeometry.setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const ropeLine=new THREE.Line(ropeGeometry,ropeMat);scene.add(ropeLine);ropeLine.visible=false;
 const shotMat=new THREE.LineBasicMaterial({color:0x8effff,transparent:true,opacity:1});let shots=[];
-const keys={},touch={x:0,y:0};let mouseLocked=false,mouseDown=false,lastTime=performance.now(),clock=0,toastTimer=0,audioCtx=null;
+const keys={},touch={x:0,y:0};let mouseLocked=false,mouseDown=false,lastTime=performance.now(),clock=0,toastTimer=0,audioCtx=null;window.__gameDebug={player,goals,buildings,drones,keys};
 function sound(freq=440,dur=.1,type='sine',gain=.025){try{audioCtx ||=new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(70,freq*.62),audioCtx.currentTime+dur);g.gain.setValueAtTime(gain,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
 function toast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
 function addScore(n){score+=n;$('#score').textContent=String(score).padStart(6,'0')}
 function groundHeight(x,z){let h=0;for(const b of buildings){const d=b.userData;if(Math.abs(x-d.x)<d.w/2+.1&&Math.abs(z-d.z)<d.d/2+.1&&d.h>h)h=d.h}return h}
 function overlapsBuilding(x,z,b,pad=0){const d=b.userData;return Math.abs(x-d.x)<d.w/2+pad&&Math.abs(z-d.z)<d.d/2+pad}
-function selectAnchor(){let best=null,bd=54;for(const b of buildings){const d=b.userData,pt=new THREE.Vector3(d.x,d.h-1,d.z),dist=pt.distanceTo(player.pos.clone().add(new THREE.Vector3(0,1.2,0)));if(dist<bd){bd=dist;best=pt}}
- if(!best)return false;player.anchor=best;player.rope=Math.max(9,best.distanceTo(player.pos.clone().add(new THREE.Vector3(0,1.2,0)))*.88);player.swing=true;ropeLine.visible=true;toast('WEB LINE ATTACHED');sound(330,.12,'triangle',.035);return true;
+function selectAnchor(){let best=null,bd=54;const origin=player.pos.clone().add(new THREE.Vector3(0,1.2,0));for(const b of buildings){const d=b.userData,pt=new THREE.Vector3(d.x,d.h-1,d.z),dist=pt.distanceTo(origin);if(dist<bd&&pt.y>player.pos.y+3){bd=dist;best=pt}}
+ if(!best)return false;player.anchor=best;player.rope=Math.max(9,best.distanceTo(origin)*.88);player.swing=true;ropeLine.visible=true;toast('WEB LINE ATTACHED');sound(330,.12,'triangle',.035);return true;
 }
 function releaseSwing(boost=true){if(!player.swing)return;player.swing=false;player.anchor=null;ropeLine.visible=false;if(boost){const f=new THREE.Vector3(Math.sin(player.yaw),.12,-Math.cos(player.yaw));player.vel.addScaledVector(f,4.3);player.vel.y+=1.5}sound(580,.09,'sine',.018)}
 function fireWeb(){if(!playing||player.blastCooldown>0)return;player.blastCooldown=.48;const origin=player.pos.clone().add(new THREE.Vector3(0,1.45,0));forward.set(Math.sin(player.yaw),0,-Math.cos(player.yaw));let target=null,best=38;
@@ -208,7 +208,7 @@ function updatePlayer(dt){
  player.pos.x=nx;player.pos.z=nz;player.pos.y+=player.vel.y*dt;
  let floor=groundHeight(player.pos.x,player.pos.z);
  if(player.pos.y<=floor){player.pos.y=floor;player.vel.y=Math.max(0,player.vel.y);player.grounded=true;if(player.swing)releaseSwing(false)}else player.grounded=false;
- if(player.swing&&player.anchor){const p1=player.pos.clone().add(new THREE.Vector3(0,1.8,0)),p2=player.anchor;ropeGeometry.setFromPoints([p1,p2]);ropeGeometry.attributes.position.needsUpdate=true;hero.userData.arm1.rotation.z=-.9;hero.userData.arm-1.rotation.z=.9}else{hero.userData.arm1.rotation.z=Math.sin(player.anim)*.28;hero.userData.arm-1.rotation.z=-Math.sin(player.anim)*.28}
+ if(player.swing&&player.anchor){const p1=player.pos.clone().add(new THREE.Vector3(0,1.8,0)),p2=player.anchor;ropeGeometry.setFromPoints([p1,p2]);ropeGeometry.attributes.position.needsUpdate=true;hero.userData.arm1.rotation.z=-.9;hero.userData.armMinus1.rotation.z=.9}else{hero.userData.arm1.rotation.z=Math.sin(player.anim)*.28;hero.userData.armMinus1.rotation.z=-Math.sin(player.anim)*.28}
  const speed=Math.hypot(player.vel.x,player.vel.z);hero.position.copy(player.pos);hero.rotation.y=player.yaw;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,moving?-ax*.12:0,5,dt);bodyGroup.rotation.x=THREE.MathUtils.damp(bodyGroup.rotation.x,player.swing?-.35:(player.grounded?0:.18),4,dt);
  for(const s of [-1,1])hero.userData['leg'+s].rotation.x=player.grounded&&moving?Math.sin(player.anim)*.65*s:player.swing?-.65:0;
  if(speed>12){comboTimer=Math.max(comboTimer,1);}
