@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#07111c" />
+  <title>SKYLINE: Webrunner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="scene" aria-label="3D open-world game"></canvas>
+    <div class="vignette"></div>
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark">W</span><span>SKYLINE<span class="brand-light"> / WEBRUNNER</span></span></div>
+      <div class="district"><span class="live-dot"></span><span id="district-name">LOWER MANHATTAN</span><span class="district-sep">—</span><span id="clock">18:42</span></div>
+      <button id="pause-button" class="icon-button" aria-label="Pause game"><span>Ⅱ</span></button>
+    </div>
+    <section class="mission-card" aria-label="Current mission">
+      <div class="eyebrow"><span class="eyebrow-line"></span> FIELD OPERATION <span class="mission-code">#07</span></div>
+      <h1>LIGHTS OUT</h1>
+      <p id="mission-copy">Disrupt the signal relays before the city goes dark.</p>
+      <div class="mission-progress"><div class="progress-track"><i id="mission-progress"></i></div><span id="mission-count">0 / 3</span></div>
+      <div class="mission-footer"><span class="reward-icon">✦</span> <b>1,250 XP</b><span> • </span> <span>NEW YORK CITY</span></div>
+    </section>
+    <section class="status-panel">
+      <div class="status-label">VITALS <span>● LIVE</span></div>
+      <div class="health-row"><span class="health-icon">✚</span><div class="health-track"><i id="health-fill"></i></div><b id="health-value">100</b></div>
+      <div class="suit-row"><span>SUIT INTEGRITY</span><div class="suit-track"><i></i></div><span>OPTIMAL</span></div>
+    </section>
+    <div class="objective-marker" id="objective-marker"><span class="marker-diamond">◇</span><span class="marker-label">RELAY</span><b id="objective-distance">-- m</b></div>
+    <div class="reticle" id="reticle"><span></span><i></i></div>
+    <div class="toast" id="toast">SIGNAL RELAY DISRUPTED <b>+250 XP</b></div>
+    <div class="speed-readout"><b id="speed-value">000</b><span>KM/H</span></div>
+    <div class="control-hint" id="control-hint"><span>W A S D</span> MOVE <i></i> <span>SPACE</span> JUMP <i></i> <span>SHIFT</span> WEB SWING <i></i> <span>CLICK</span> WEB STRIKE <i></i> <span>E</span> RELAY</div>
+    <div class="crosshair-hint" id="swing-hint">HOLD <b>SHIFT</b> TO SWING <span>•</span> TAP <b>SPACE</b> TO RELEASE</div>
+    <div class="minimap-wrap"><div class="minimap-head"><span>YOUR POSITION</span><span>●</span></div><div class="minimap" id="minimap"><div class="map-grid"></div><div class="map-streets"></div><i class="map-player"></i><i class="map-objective"></i><span class="map-north">N</span></div></div>
+    <div class="event-feed" id="event-feed"><span>18:42:11</span> Dispatch: relay signatures detected nearby.</div>
+    <div id="loading" class="loading"><div class="loading-brand">W</div><div class="loading-title">ENTERING THE GRID<span>...</span></div><div class="loading-bar"><i></i></div><div class="loading-note">BUILDING A CITY THAT NEVER SLEEPS</div></div>
+    <section class="start-screen" id="start-screen">
+      <div class="start-kicker"><span></span> OPEN WORLD // MANHATTAN DISTRICT</div>
+      <div class="start-title">OWN THE<br><em>SKYLINE.</em></div>
+      <p>A city in the dark. Three signal relays. One very long fall.</p>
+      <button id="start-button"><span>DROP IN</span><b>↗</b></button>
+      <div class="start-controls"><span>W A S D <small>MOVE</small></span><span>SHIFT <small>WEB SWING</small></span><span>SPACE <small>JUMP / RELEASE</small></span><span>CLICK <small>WEB STRIKE</small></span></div>
+    </section>
+    <section class="pause-screen hidden" id="pause-screen"><div class="pause-kicker">FIELD OPERATION #07</div><h2>TAKE A BREATH.</h2><p>The city isn't going anywhere.</p><button id="resume-button">RESUME GAME <b>↗</b></button><div class="pause-mini">WASD MOVE &nbsp;·&nbsp; SHIFT SWING &nbsp;·&nbsp; SPACE RELEASE &nbsp;·&nbsp; CLICK ATTACK</div></section>
+    <div class="damage-flash" id="damage-flash"></div>
+  </main>
+</body>
+</html>
